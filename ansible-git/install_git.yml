@@ -1,0 +1,27 @@
+---
+- name: Install Git on Debian and RedHat families
+  hosts: linux_servers
+
+  vars:
+    show_details: true
+
+  tasks:
+    - name: Print distribution details
+      ansible.builtin.debug:
+        msg: "Host {{ inventory_hostname }} uses {{ ansible_facts['distribution'] }} ({{ ansible_facts['os_family'] }})"
+      when: show_details | bool
+
+    - name: Install Git via apt
+      ansible.builtin.apt:
+        name: git
+        state: present
+        update_cache: true
+      become: true
+      when: ansible_facts['os_family'] == "Debian"
+
+    - name: Install Git via dnf
+      ansible.builtin.dnf:
+        name: git
+        state: present
+      become: true
+      when: ansible_facts['os_family'] == "RedHat"
